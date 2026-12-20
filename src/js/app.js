@@ -278,9 +278,10 @@ function updateNavbar() {
 }
 
 function updateSidebarActiveLink(activeId) {
-    const links = document.querySelectorAll('.side-nav a');
+    const links = document.querySelectorAll('.side-nav a, .bottom-nav a');
     links.forEach(link => {
-        if (link.id === activeId) {
+        const isMatch = link.id === activeId || link.id === activeId.replace('sideNav', 'bottomNav');
+        if (isMatch) {
             link.classList.add('active');
         } else {
             link.classList.remove('active');

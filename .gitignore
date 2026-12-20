@@ -15,3 +15,5 @@ yarn-error.log*
 **/.env
 .postman/
 postman/
+.env.local
+.env.*.local

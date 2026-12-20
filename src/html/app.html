@@ -397,63 +397,24 @@
     <!-- AUTHENTICATED DASHBOARD LAYOUT -->
     <div class="dashboard-layout" id="appDashboardLayout" style="display: none;">
         
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <a href="/" class="logo" style="font-size: 24px;">GarudaPay</a>
-            </div>
-            
-            <nav class="side-nav">
-                <a href="#dashboard" id="sideNavDashboard" class="side-nav-link active">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Overview</span>
-                </a>
-                <a href="#send" id="sideNavSend" class="side-nav-link">
-                    <i data-lucide="arrow-left-right"></i>
-                    <span>Send & Request</span>
-                </a>
-                <a href="#topup" id="sideNavTopUp" class="side-nav-link">
-                    <i data-lucide="wallet"></i>
-                    <span>Add Money</span>
-                </a>
-                <a href="#transactions" id="sideNavHistory" class="side-nav-link">
-                     <i data-lucide="clock"></i>
-                    <span>History</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer" style="position: relative;">
-                <div class="user-profile-widget" id="userProfileBtn" style="cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%;">
-                    <div class="user-avatar" id="sidebarAvatar"></div>
-                    <div class="user-info" style="flex: 1; text-align: left;">
-                        <span class="user-name" id="sidebarUserName">User</span>
-                        <span class="user-email" id="sidebarUserEmail">user@email.com</span>
-                    </div>
-                    <i data-lucide="chevron-up" style="color: rgba(255, 255, 255, 0.6); width: 16px; height: 16px;"></i>
-                </div>
-                
-                <!-- Account options context dropdown -->
-                <div class="account-dropdown" id="accountDropdown">
-                    <a href="/src/html/profile.html"><i data-lucide="user"></i>Profile</a>
-                    <a href="/src/html/notifications.html"><i data-lucide="bell"></i>Notifications</a>
-                    <a href="/src/html/settings.html"><i data-lucide="settings"></i>Settings</a>
-                    <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 6px 0;">
-                    <a href="#" id="sideNavLogout" style="color: #f87171;"><i data-lucide="log-out"></i>Logout</a>
-                </div>
-            </div>
-        </aside>
-
         <!-- Main Content Area -->
         <main class="dashboard-main">
             <header class="topbar">
-                <button class="menu-button" id="menuButton" aria-label="Open sidebar">
-                    <span></span><span></span><span></span>
-                </button>
-                <h1 id="appDashboardTitle" class="topbar-title">Overview</h1>
-                <a href="/src/html/notifications.html" class="notification-link">
-                     <i data-lucide="bell"></i>
-                </a>
+                <a href="/src/html/dashboard.html" class="topbar-logo">Garuda Pay</a>
+                <div class="topbar-actions">
+                    <a href="/src/html/notifications.html" class="topbar-action-btn" data-tooltip="Notifications">
+                        <i data-lucide="bell"></i>
+                    </a>
+                    <a href="#" class="topbar-logout-btn" id="sideNavLogout" data-tooltip="Logout">
+                        <i data-lucide="log-out"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
             </header>
+
+            <div style="margin-top: 24px; margin-bottom: 24px;">
+                <h1 id="appDashboardTitle" class="topbar-title">Overview</h1>
+            </div>
 
             <div class="app-views-container">
                 <!-- 1. WALLET DASHBOARD VIEW -->
@@ -470,9 +431,199 @@
                         <div id="transactionsList"></div>
                     </div>
                 </div>
+
+                <!-- 2. TOP-UP / ADD MONEY VIEW -->
+                <div id="topupView" class="view">
+                    <div class="card" id="topupFormContainer">
+                        <h3>Add Money to Wallet</h3>
+                        <form id="topupForm" style="margin-top: 16px;">
+                            <div class="form-group">
+                                <label class="form-label" for="amountInput">Amount</label>
+                                <input type="number" id="amountInput" class="form-input" value="1000" min="1" required>
+                                <div class="presets-container">
+                                    <button type="button" class="preset-btn" data-val="500">₹500</button>
+                                    <button type="button" class="preset-btn" data-val="1000">₹1,000</button>
+                                    <button type="button" class="preset-btn" data-val="2000">₹2,000</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="methodSelect">Payment Method</label>
+                                <select id="methodSelect" class="form-input">
+                                    <option value="UPI">UPI / GPay / PhonePe</option>
+                                    <option value="NetBanking">Net Banking</option>
+                                    <option value="DebitCard">Debit Card</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-submit" style="background:var(--brand-primary); color:white; width:100%; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer;">Proceed to Pay</button>
+                        </form>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="view">
+                        <div class="card">
+                            <div class="loading-indicator">Processing transaction...</div>
+                        </div>
+                    </div>
+
+                    <!-- Success State -->
+                    <div id="successState" class="view">
+                        <div class="card success-message">
+                            <div style="margin: 0 auto 16px; background: #dcfce7; color: #16a34a; border-radius: 50%; width: 56px; height: 56px; display: grid; place-items: center; font-size: 24px; font-weight: bold;">✓</div>
+                            <h4>Top-up Successful!</h4>
+                            <p>Your wallet has been credited.</p>
+                            <div class="receipt">
+                                <div class="receipt-row">
+                                    <span>Transaction ID</span>
+                                    <span id="receiptTxId">-</span>
+                                </div>
+                                <div class="receipt-row">
+                                    <span>Amount</span>
+                                    <span id="receiptAmount">-</span>
+                                </div>
+                                <div class="receipt-row">
+                                    <span>Method</span>
+                                    <span id="receiptMethod">-</span>
+                                </div>
+                                <div class="receipt-row">
+                                    <span>Date</span>
+                                    <span id="receiptDate">-</span>
+                                </div>
+                            </div>
+                            <button class="btn-submit" id="finishBtn" style="background:var(--brand-primary); color:white; width:100%; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer;">Back to Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SEND MONEY / PAY VIEW -->
+                <div id="sendMoneyView" class="view">
+                    <div class="card">
+                        <h3>Send Money</h3>
+                        <form id="sendMoneyForm" style="margin-top: 16px;">
+                            <div class="form-group">
+                                <label class="form-label" for="sendRecipientInput">Recipient Email</label>
+                                <input type="email" id="sendRecipientInput" class="form-input" placeholder="recipient@email.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sendAmountInput">Amount</label>
+                                <input type="number" id="sendAmountInput" class="form-input" placeholder="0.00" min="1" step="any" required>
+                            </div>
+                            <button type="submit" class="btn-submit" id="sendMoneySubmitBtn" style="background:var(--brand-primary); color:white; width:100%; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer;">Send Funds Now</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 4. TRANSFER RECEIPT VIEW -->
+                <div id="transferReceiptView" class="view">
+                    <div class="card success-message">
+                        <div style="margin: 0 auto 16px; background: #dcfce7; color: #16a34a; border-radius: 50%; width: 56px; height: 56px; display: grid; place-items: center; font-size: 24px; font-weight: bold;">✓</div>
+                        <h4>Transfer Successful!</h4>
+                        <p>Funds have been transferred successfully.</p>
+                        <div class="receipt">
+                            <div class="receipt-row">
+                                <span>Reference ID</span>
+                                <span id="txReceiptRefId">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Amount</span>
+                                <span id="txReceiptAmount">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Recipient</span>
+                                <span id="txReceiptRecipient">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Date</span>
+                                <span id="txReceiptDate">-</span>
+                            </div>
+                        </div>
+                        <button class="btn-submit" id="txReceiptDoneBtn" style="background:var(--brand-primary); color:white; width:100%; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer;">Back to Dashboard</button>
+                    </div>
+                </div>
+
+                <!-- 5. TRANSACTION HISTORY VIEW -->
+                <div id="transactionHistoryView" class="view">
+                    <div class="card">
+                        <div class="panel-header" style="margin-bottom: 20px;">
+                            <h3>Transaction History</h3>
+                            <button id="exportCsvBtn" class="nav-btn" style="padding: 6px 14px; font-size: 13px; cursor:pointer;">Export CSV</button>
+                        </div>
+                        
+                        <!-- Filters Toolbar -->
+                        <div class="filters-toolbar">
+                            <div class="search-box">
+                                <label class="filter-label" for="searchDescInput">Search Description</label>
+                                <input type="text" id="searchDescInput" class="form-input" placeholder="Type ref or description & press Enter">
+                            </div>
+                            <div class="filter-row" style="margin-top: 12px;">
+                                <div>
+                                    <label class="filter-label" for="filterType">Type</label>
+                                    <select id="filterType" class="form-input">
+                                        <option value="">All Types</option>
+                                        <option value="credit">Credit</option>
+                                        <option value="debit">Debit</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="filter-label" for="filterStatus">Status</label>
+                                    <select id="filterStatus" class="form-input">
+                                        <option value="">All Status</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="failed">Failed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="filter-row" style="margin-top: 12px;">
+                                <div>
+                                    <label class="filter-label" for="filterFromDate">From Date</label>
+                                    <input type="date" id="filterFromDate" class="form-input">
+                                </div>
+                                <div>
+                                    <label class="filter-label" for="filterToDate">To Date</label>
+                                    <input type="date" id="filterToDate" class="form-input">
+                                </div>
+                            </div>
+                            <button id="clearFiltersBtn" class="btn-submit" style="background:#dc2626; color:white; width:100%; border:none; padding:10px; border-radius:8px; font-size: 13px; font-weight:700; margin-top: 12px; cursor:pointer;">Clear Filters</button>
+                        </div>
+
+                        <!-- Transactions List -->
+                        <div id="detailedTransactionsList" class="transaction-list" style="margin-top: 20px;"></div>
+
+                        <!-- Pagination Controls -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 10px;">
+                            <button id="prevPageBtn" class="preset-btn" style="flex: 1; padding: 10px; cursor:pointer;">Previous</button>
+                            <span id="pageIndicator" style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">Page 1 of 1</span>
+                            <button id="nextPageBtn" class="preset-btn" style="flex: 1; padding: 10px; cursor:pointer;">Next</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
+
+    <!-- Floating Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="/src/html/dashboard.html" class="bottom-nav-item" id="bottomNavDashboard">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
+        </a>
+        <a href="/src/html/app.html#send" class="bottom-nav-item" id="bottomNavSend">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            <span>Pay</span>
+        </a>
+        <a href="/src/html/app.html#topup" class="bottom-nav-item" id="bottomNavTopUp">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12" y2="18"></line><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            <span>Wallet</span>
+        </a>
+        <a href="/src/html/app.html#transactions" class="bottom-nav-item" id="bottomNavHistory">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>History</span>
+        </a>
+        <a href="/src/html/profile.html" class="bottom-nav-item" id="bottomNavProfile">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+        </a>
+    </nav>
 
     <!-- Modal remains the same -->
     <div id="txDetailsModal" class="modal-overlay">
@@ -482,22 +633,6 @@
     <script src="../js/app.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const userProfileBtn = document.getElementById("userProfileBtn");
-            const accountDropdown = document.getElementById("accountDropdown");
-            
-            if (userProfileBtn && accountDropdown) {
-                userProfileBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    accountDropdown.classList.toggle("show");
-                });
-                
-                document.addEventListener("click", (e) => {
-                    if (!accountDropdown.contains(e.target) && !userProfileBtn.contains(e.target)) {
-                        accountDropdown.classList.remove("show");
-                    }
-                });
-            }
-            
             if (window.lucide) {
                 lucide.createIcons();
             }

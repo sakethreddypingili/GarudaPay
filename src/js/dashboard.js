@@ -4,9 +4,11 @@ var sidebar = document.getElementById("sidebar");
 var transactionList = document.getElementById("transactionList");
 var activityList = document.getElementById("activityList");
 
-menuButton.addEventListener("click", function () {
-    sidebar.classList.toggle("show");
-});
+if (menuButton) {
+    menuButton.addEventListener("click", function () {
+        sidebar.classList.toggle("show");
+    });
+}
 
 // This loads the dashboard numbers from the backend.
 async function loadDashboardSummary() {
